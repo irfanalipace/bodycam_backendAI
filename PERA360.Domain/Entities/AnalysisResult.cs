@@ -104,5 +104,14 @@ public class AnalysisResult
     /// </summary>
     public string? RawJson { get; set; }
 
+    // ── GEMINI TOKEN USAGE (from usageMetadata) ──────────────────────
+    // Populated only when the result came from a Gemini call. Used to
+    // total up cost / quota usage across recordings. Zero for results
+    // that came through the Python pipeline (it doesn't bubble these
+    // counters back).
+    public int PromptTokenCount { get; set; }
+    public int CandidatesTokenCount { get; set; }
+    public int TotalTokenCount { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

@@ -317,14 +317,32 @@ public class GeminiAnalysisService : IGeminiAnalysisService
             return null;
         }
 
+        // Token usage — every successful generateContent response carries a
+        // usageMetadata block. We persist these counts for cost / quota tracking.
+        int promptTokens = 0, candidateTokens = 0, totalTokens = 0;
+        if (doc.RootElement.TryGetProperty("usageMetadata", out var usage) &&
+            usage.ValueKind == JsonValueKind.Object)
+        {
+            promptTokens    = ReadInt(usage, "promptTokenCount");
+            candidateTokens = ReadInt(usage, "candidatesTokenCount");
+            totalTokens     = ReadInt(usage, "totalTokenCount");
+
+            _log.LogInformation(
+                "Gemini usage: prompt={Prompt} candidates={Cand} total={Total} (model={Model})",
+                promptTokens, candidateTokens, totalTokens, _opts.Model);
+        }
+
         try
         {
             var dto = JsonSerializer.Deserialize<GeminiAnalysisDto>(jsonText, JsonOpts) ?? new GeminiAnalysisDto();
             return new GeminiAnalysisResult
             {
-                Analysis  = dto,
-                RawJson   = jsonText,
-                ModelName = _opts.Model,
+                Analysis             = dto,
+                RawJson              = jsonText,
+                ModelName            = _opts.Model,
+                PromptTokenCount     = promptTokens,
+                CandidatesTokenCount = candidateTokens,
+                TotalTokenCount      = totalTokens,
             };
         }
         catch (JsonException jex)
@@ -332,5 +350,12 @@ public class GeminiAnalysisService : IGeminiAnalysisService
             _log.LogError(jex, "Failed to parse Gemini JSON: {Json}", jsonText[..Math.Min(400, jsonText.Length)]);
             return null;
         }
+    }
+
+    private static int ReadInt(JsonElement obj, string prop)
+    {
+        if (obj.ValueKind != JsonValueKind.Object) return 0;
+        if (!obj.TryGetProperty(prop, out var v)) return 0;
+        return v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) ? n : 0;
     }
 }

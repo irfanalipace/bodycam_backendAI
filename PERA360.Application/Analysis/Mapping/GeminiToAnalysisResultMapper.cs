@@ -54,6 +54,12 @@ public static class GeminiToAnalysisResultMapper
             RecommendedAction = dto.RecommendedAction,
 
             RawJson  = source.RawJson,
+
+            // ── Gemini token usage
+            PromptTokenCount     = source.PromptTokenCount,
+            CandidatesTokenCount = source.CandidatesTokenCount,
+            TotalTokenCount      = source.TotalTokenCount,
+
             CreatedAt = DateTime.UtcNow,
         };
 

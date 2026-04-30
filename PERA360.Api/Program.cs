@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using PERA360.Api.BackgroundServices;
 using PERA360.Application;
+using PERA360.Application.BackgroundJobs.VideoFolderProcessing;
 using PERA360.Infrastructure;
 using PERA360.Infrastructure.Persistence;
 
@@ -14,6 +16,13 @@ builder.Logging.AddDebug();
 //    then Application (registers use cases + services that depend on the abstraction).
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
+
+// ── Background folder watcher: scans configured folders, extracts audio,
+//    uploads to Gemini, persists analysis. Disabled by default — flip
+//    "VideoFolderWatcher:Enabled" to true in appsettings.json to turn on.
+builder.Services.Configure<VideoFolderWatcherOptions>(
+    builder.Configuration.GetSection(VideoFolderWatcherOptions.SectionName));
+builder.Services.AddHostedService<VideoFolderWatcherService>();
 
 // ── CORS so the React frontend can talk to us directly ────────────
 var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()

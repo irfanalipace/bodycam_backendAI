@@ -27,13 +27,24 @@ public interface IGeminiAnalysisService
 
 /// <summary>
 /// Container for what the Gemini service returns to the use case:
-/// the parsed DTO, the raw JSON we persist verbatim, and the model id
+/// the parsed DTO, the raw JSON we persist verbatim, the model id
 /// that produced the result (used as transcription_method on the API
-/// response).
+/// response), and the token-usage counters Google returns in
+/// <c>usageMetadata</c> so we can track quota / cost over time.
 /// </summary>
 public class GeminiAnalysisResult
 {
     public GeminiAnalysisDto Analysis { get; set; } = new();
     public string RawJson { get; set; } = string.Empty;
     public string ModelName { get; set; } = "gemini";
+
+    // ── Gemini usageMetadata ──────────────────────────────────────────
+    /// <summary>Tokens charged to the prompt half (your input: prompt + media).</summary>
+    public int PromptTokenCount { get; set; }
+
+    /// <summary>Tokens emitted by the model in its response.</summary>
+    public int CandidatesTokenCount { get; set; }
+
+    /// <summary>Total tokens for this call. Usually = prompt + candidates.</summary>
+    public int TotalTokenCount { get; set; }
 }

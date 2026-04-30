@@ -51,6 +51,9 @@ namespace PERA360.Infrastructure.Migrations
                     b.Property<bool?>("BriberyVisualDetected")
                         .HasColumnType("bit");
 
+                    b.Property<int>("CandidatesTokenCount")
+                        .HasColumnType("int");
+
                     b.Property<bool?>("ConcealedGesturesDetected")
                         .HasColumnType("bit");
 
@@ -149,6 +152,9 @@ namespace PERA360.Infrastructure.Migrations
                     b.Property<double?>("PitchRatio")
                         .HasColumnType("float");
 
+                    b.Property<int>("PromptTokenCount")
+                        .HasColumnType("int");
+
                     b.Property<string>("RawJson")
                         .HasColumnType("nvarchar(max)");
 
@@ -196,6 +202,9 @@ namespace PERA360.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("TotalScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalTokenCount")
                         .HasColumnType("int");
 
                     b.Property<string>("TranscriptEnglish")
@@ -272,6 +281,91 @@ namespace PERA360.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("officers", (string)null);
+                });
+
+            modelBuilder.Entity("PERA360.Domain.Entities.ProcessedFile", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CandidatesTokenCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DiscoveredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("LastWriteTimeUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OfficerId")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<double?>("ProcessingTimeSec")
+                        .HasColumnType("float");
+
+                    b.Property<int>("PromptTokenCount")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("RecordingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("SourceFolder")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<int>("TotalTokenCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DiscoveredAt")
+                        .HasDatabaseName("ix_processed_files_discovered");
+
+                    b.HasIndex("RecordingId");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_processed_files_status");
+
+                    b.HasIndex("FilePath", "FileSizeBytes", "LastWriteTimeUtc")
+                        .HasDatabaseName("ix_processed_files_path_size_mtime");
+
+                    b.ToTable("processed_files", (string)null);
                 });
 
             modelBuilder.Entity("PERA360.Domain.Entities.Recording", b =>
@@ -403,6 +497,16 @@ namespace PERA360.Infrastructure.Migrations
                         .HasForeignKey("PERA360.Domain.Entities.AnalysisResult", "RecordingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Recording");
+                });
+
+            modelBuilder.Entity("PERA360.Domain.Entities.ProcessedFile", b =>
+                {
+                    b.HasOne("PERA360.Domain.Entities.Recording", "Recording")
+                        .WithMany()
+                        .HasForeignKey("RecordingId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Recording");
                 });

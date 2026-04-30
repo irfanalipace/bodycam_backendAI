@@ -17,6 +17,7 @@ public class BodycamDbContext : DbContext, IBodycamDbContext
     public DbSet<Recording>      Recordings      => Set<Recording>();
     public DbSet<AnalysisResult> AnalysisResults => Set<AnalysisResult>();
     public DbSet<Violation>      Violations      => Set<Violation>();
+    public DbSet<ProcessedFile>  ProcessedFiles  => Set<ProcessedFile>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {

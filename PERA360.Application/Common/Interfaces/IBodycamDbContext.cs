@@ -14,6 +14,7 @@ public interface IBodycamDbContext
     DbSet<Recording> Recordings { get; }
     DbSet<AnalysisResult> AnalysisResults { get; }
     DbSet<Violation> Violations { get; }
+    DbSet<ProcessedFile> ProcessedFiles { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
